@@ -12,8 +12,6 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\AdminController;
 use App\Models\Item;
 
-
-
 // Homepage with smart search and category filter
 Route::get('/', function () {
     $search = trim(request('search', ''));
@@ -91,9 +89,8 @@ Route::get('/', function () {
     return view('welcome', compact('items', 'search', 'category'));
 })->name('home');
 
-// Public Item Routes
+// Public Item Index Route
 Route::get('/items', [ItemController::class, 'index'])->name('items.index');
-Route::get('/items/{item}', [ItemController::class, 'show'])->name('items.show');
 
 // Protected Item Routes (Require Login & Verified Student Status)
 Route::middleware(['auth', 'verified.student'])->group(function () {
@@ -103,6 +100,9 @@ Route::middleware(['auth', 'verified.student'])->group(function () {
     Route::put('/items/{item}', [ItemController::class, 'update'])->name('items.update');
     Route::delete('/items/{item}', [ItemController::class, 'destroy'])->name('items.destroy');
 });
+
+// Public Item Details Route (Must be placed AFTER /items/create)
+Route::get('/items/{item}', [ItemController::class, 'show'])->name('items.show');
 
 // Authentication Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
