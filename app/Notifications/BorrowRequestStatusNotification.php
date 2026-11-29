@@ -11,6 +11,7 @@ class BorrowRequestStatusNotification extends Notification
     use Queueable;
 
     public $borrowRequest;
+
     public $status;
 
     public function __construct(BorrowRequest $borrowRequest, string $status)
@@ -34,11 +35,11 @@ class BorrowRequestStatusNotification extends Notification
         $message = "Your request to borrow '{$item->item_name}' was {$this->status} by {$ownerName}.";
 
         if ($this->status === 'approved') {
-            $message .= " Due date: " . $this->borrowRequest->due_date->format('M d, Y') . ".";
+            $message .= ' Due date: '.$this->borrowRequest->due_date->format('M d, Y').'.';
         }
 
         return [
-            'type' => 'request_status_' . $this->status,
+            'type' => 'request_status_'.$this->status,
             'title' => $title,
             'message' => $message,
             'link' => route('dashboard', ['tab' => $this->status === 'approved' ? 'borrowed' : 'outgoing']),
@@ -47,4 +48,3 @@ class BorrowRequestStatusNotification extends Notification
         ];
     }
 }
-

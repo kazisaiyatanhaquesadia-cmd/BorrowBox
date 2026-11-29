@@ -1,105 +1,199 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Borrowings | BorrowBox Admin</title>
 
-@section('title', 'Monitor Borrowings - Admin | BorrowBox')
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+            color: #333;
+        }
 
-@section('content')
-<div class="container container-wide">
-    <div class="page-header">
-        <div>
-            <a href="{{ route('admin.dashboard') }}" style="color: #27845a; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-block; margin-bottom: 6px;">
-                &larr; Back to Admin Dashboard
-            </a>
-            <h1 class="page-title">Monitor Campus Borrowing Activity</h1>
-            <p class="page-subtitle">Track all borrowing exchanges, return dates, and overdue items across campus</p>
-        </div>
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
 
-        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-            <a href="{{ route('admin.borrowings', ['status' => 'all']) }}" class="btn btn-sm {{ $status === 'all' ? '' : 'btn-secondary' }}">All</a>
-            <a href="{{ route('admin.borrowings', ['status' => 'pending']) }}" class="btn btn-sm {{ $status === 'pending' ? '' : 'btn-secondary' }}">Pending</a>
-            <a href="{{ route('admin.borrowings', ['status' => 'approved']) }}" class="btn btn-sm {{ $status === 'approved' ? '' : 'btn-secondary' }}">Approved</a>
-            <a href="{{ route('admin.borrowings', ['status' => 'overdue']) }}" class="btn btn-sm {{ $status === 'overdue' ? 'btn-danger' : 'btn-secondary' }}">Overdue</a>
-            <a href="{{ route('admin.borrowings', ['status' => 'returned']) }}" class="btn btn-sm {{ $status === 'returned' ? '' : 'btn-secondary' }}">Returned</a>
-            <a href="{{ route('admin.borrowings', ['status' => 'rejected']) }}" class="btn btn-sm {{ $status === 'rejected' ? '' : 'btn-secondary' }}">Rejected</a>
-        </div>
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        h1 { margin: 0; }
+
+        .filter {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        select, button {
+            padding: 9px 12px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+            border: none;
+        }
+
+        .table-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th { background: #f8fafc; }
+
+        .badge {
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            background: #eee;
+        }
+
+        .pending { background: #fff3cd; color: #856404; }
+        .approved { background: #d1fae5; color: #065f46; }
+        .returned { background: #dbeafe; color: #1e40af; }
+        .rejected { background: #fee2e2; color: #991b1b; }
+        .overdue { background: #fecaca; color: #991b1b; }
+        .cancelled { background: #e5e7eb; color: #374151; }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #777;
+        }
+
+        .pagination {
+            margin-top: 20px;
+        }
+
+        a { color: #2563eb; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>Manage Borrowings</h1>
+        <a href="{{ route('admin.dashboard') }}">← Back to Dashboard</a>
     </div>
 
-    <div style="background: white; border: 1px solid #e5ebe7; border-radius: 12px; padding: 20px;">
-        @if ($borrowings->isEmpty())
-            <div style="text-align: center; padding: 40px; color: #667085;">
-                <p>No borrow requests found matching this status.</p>
-            </div>
-        @else
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Item</th>
-                            <th>Borrower</th>
-                            <th>Owner</th>
-                            <th>Start Date</th>
-                            <th>Due Date</th>
-                            <th>Returned At</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($borrowings as $req)
-                            <tr>
-                                <td>#{{ $req->id }}</td>
-                                <td>
-                                    @if ($req->item)
-                                        <a href="{{ route('items.show', $req->item) }}" style="font-weight: bold; color: #27845a; text-decoration: none;">
-                                            {{ $req->item->item_name }}
-                                        </a>
-                                    @else
-                                        <em>Deleted Item</em>
-                                    @endif
-                                </td>
-                                <td>
-                                    @if ($req->borrower)
-                                        <a href="{{ route('users.show', $req->borrower) }}" style="color: #34483d; text-decoration: none;">
-                                            {{ $req->borrower->name }}
-                                        </a>
-                                        <br><small style="color: #667085;">ID: {{ $req->borrower->student_id }}</small>
-                                    @endif
-                                </td>
-                                <td>
-                                    @if ($req->owner)
-                                        <a href="{{ route('users.show', $req->owner) }}" style="color: #34483d; text-decoration: none;">
-                                            {{ $req->owner->name }}
-                                        </a>
-                                    @endif
-                                </td>
-                                <td>{{ $req->start_date->format('M d, Y') }}</td>
-                                <td>{{ $req->due_date->format('M d, Y') }}</td>
-                                <td>{{ $req->returned_at ? $req->returned_at->format('M d, Y') : '-' }}</td>
-                                <td>
-                                    @if ($req->status === 'approved')
-                                        <span class="badge badge-borrowed">Approved</span>
-                                    @elseif ($req->status === 'returned')
-                                        <span class="badge badge-available">Returned</span>
-                                    @elseif ($req->status === 'overdue')
-                                        <span class="badge badge-overdue">Overdue</span>
-                                    @elseif ($req->status === 'pending')
-                                        <span class="badge badge-pending">Pending</span>
-                                    @elseif ($req->status === 'rejected')
-                                        <span class="badge badge-suspended">Rejected</span>
-                                    @elseif ($req->status === 'cancelled')
-                                        <span class="badge badge-returned">Cancelled</span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+    <form method="GET" action="{{ route('admin.borrowings') }}" class="filter">
+        <label for="status"><strong>Filter by status:</strong></label>
 
-            <div style="margin-top: 20px;">
+        <select name="status" id="status">
+            <option value="all" {{ $status === 'all' ? 'selected' : '' }}>All Borrowings</option>
+            <option value="pending" {{ $status === 'pending' ? 'selected' : '' }}>Pending</option>
+            <option value="approved" {{ $status === 'approved' ? 'selected' : '' }}>Approved</option>
+            <option value="rejected" {{ $status === 'rejected' ? 'selected' : '' }}>Rejected</option>
+            <option value="returned" {{ $status === 'returned' ? 'selected' : '' }}>Returned</option>
+            <option value="overdue" {{ $status === 'overdue' ? 'selected' : '' }}>Overdue</option>
+            <option value="cancelled" {{ $status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+        </select>
+
+        <button type="submit">Filter</button>
+    </form>
+
+    <div class="table-box">
+
+        @if($borrowings->count() > 0)
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Item</th>
+                        <th>Borrower</th>
+                        <th>Owner</th>
+                        <th>Start Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Request Message</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach($borrowings as $borrowing)
+                        <tr>
+                            <td>#{{ $borrowing->id }}</td>
+
+                            <td>
+                                {{ $borrowing->item?->item_name ?? 'Item unavailable' }}
+                            </td>
+
+                            <td>
+                                {{ $borrowing->borrower?->name ?? 'Unknown' }}
+                            </td>
+
+                            <td>
+                                {{ $borrowing->owner?->name ?? 'Unknown' }}
+                            </td>
+
+                            <td>
+                                {{ $borrowing->start_date?->format('d M Y') ?? '-' }}
+                            </td>
+
+                            <td>
+                                {{ $borrowing->due_date?->format('d M Y') ?? '-' }}
+                            </td>
+
+                            <td>
+                                <span class="badge {{ strtolower($borrowing->status) }}">
+                                    {{ ucfirst($borrowing->status) }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ $borrowing->message ?: 'No message' }}
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+
+            <div class="pagination">
                 {{ $borrowings->links() }}
             </div>
+
+        @else
+
+            <div class="empty">
+                <h3>No borrowing records found.</h3>
+                <p>Borrowing requests will appear here when students request items.</p>
+            </div>
+
         @endif
+
     </div>
 </div>
-@endsection
-
+</body>
+</html>

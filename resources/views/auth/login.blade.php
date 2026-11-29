@@ -54,9 +54,16 @@
     </form>
 
     <div style="text-align: center; margin-top: 24px; font-size: 14px; color: #667085;">
-        Don't have an account yet? 
+        Don't have an account yet?
         <a href="{{ route('register') }}" style="color: #27845a; font-weight: bold; text-decoration: none;">
             Register here
+        </a>
+    </div>
+
+    <div style="text-align: center; margin-top: 10px; font-size: 13px; color: #667085;">
+        Administrator?
+        <a href="{{ route('admin.login') }}" style="color: #667085; font-weight: bold; text-decoration: none;">
+            Admin login
         </a>
     </div>
 </div>

@@ -12,8 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('items', function (Blueprint $table) {
-            $table->foreignId('category_id')->nullable()->constrained('categories')->nullOnDelete()->after('id');
-            $table->string('status')->default('available')->after('is_available');
+            if (! Schema::hasColumn('items', 'category_id')) {
+                $table->foreignId('category_id')->nullable()->constrained('categories')->nullOnDelete()->after('id');
+            }
+
+            if (! Schema::hasColumn('items', 'status')) {
+                $table->string('status')->default('available')->after('is_available');
+            }
         });
     }
 
@@ -23,8 +28,14 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('items', function (Blueprint $table) {
-            $table->dropForeign(['category_id']);
-            $table->dropColumn(['category_id', 'status']);
+            if (Schema::hasColumn('items', 'category_id')) {
+                $table->dropForeign(['category_id']);
+                $table->dropColumn('category_id');
+            }
+
+            if (Schema::hasColumn('items', 'status')) {
+                $table->dropColumn('status');
+            }
         });
     }
 };

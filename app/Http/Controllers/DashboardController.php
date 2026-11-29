@@ -15,6 +15,12 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
+
+        // Admin should go to Admin Dashboard
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
         $tab = $request->input('tab', 'my-items');
 
         // Stats counts
@@ -38,16 +44,19 @@ class DashboardController extends Controller
 
         $overdueCount = BorrowRequest::where(function ($q) use ($user) {
             $q->where('borrower_id', $user->id)
-              ->orWhere('owner_id', $user->id);
+                ->orWhere('owner_id', $user->id);
         })->where('status', 'overdue')->count();
 
         $returnedCount = BorrowRequest::where(function ($q) use ($user) {
             $q->where('borrower_id', $user->id)
-              ->orWhere('owner_id', $user->id);
+                ->orWhere('owner_id', $user->id);
         })->where('status', 'returned')->count();
 
         // Data for current tab
-        $myItems = Item::where('user_id', $user->id)->with('categoryRelation')->latest()->get();
+        $myItems = Item::where('user_id', $user->id)
+            ->with('categoryRelation')
+            ->latest()
+            ->get();
 
         $borrowedItems = BorrowRequest::where('borrower_id', $user->id)
             ->whereIn('status', ['approved', 'overdue'])
@@ -73,19 +82,19 @@ class DashboardController extends Controller
 
         $overdueItems = BorrowRequest::where(function ($q) use ($user) {
             $q->where('borrower_id', $user->id)
-              ->orWhere('owner_id', $user->id);
+                ->orWhere('owner_id', $user->id);
         })->where('status', 'overdue')
-          ->with(['item', 'borrower', 'owner'])
-          ->latest()
-          ->get();
+            ->with(['item', 'borrower', 'owner'])
+            ->latest()
+            ->get();
 
         $returnedItems = BorrowRequest::where(function ($q) use ($user) {
             $q->where('borrower_id', $user->id)
-              ->orWhere('owner_id', $user->id);
+                ->orWhere('owner_id', $user->id);
         })->where('status', 'returned')
-          ->with(['item', 'borrower', 'owner', 'reviews'])
-          ->latest()
-          ->get();
+            ->with(['item', 'borrower', 'owner', 'reviews'])
+            ->latest()
+            ->get();
 
         return view('dashboard.index', compact(
             'user',
@@ -113,6 +122,12 @@ class DashboardController extends Controller
     public function history(Request $request)
     {
         $user = Auth::user();
+
+        // Admin should not access Student History
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
         $filter = $request->input('filter', 'all'); // all, borrowed, shared
 
         $query = BorrowRequest::with(['item', 'borrower', 'owner', 'reviews']);
@@ -124,7 +139,7 @@ class DashboardController extends Controller
         } else {
             $query->where(function ($q) use ($user) {
                 $q->where('borrower_id', $user->id)
-                  ->orWhere('owner_id', $user->id);
+                    ->orWhere('owner_id', $user->id);
             });
         }
 
@@ -133,4 +148,3 @@ class DashboardController extends Controller
         return view('dashboard.history', compact('records', 'filter', 'user'));
     }
 }
-

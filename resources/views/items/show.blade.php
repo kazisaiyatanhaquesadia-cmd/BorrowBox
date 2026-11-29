@@ -62,7 +62,7 @@
                 <h3 style="font-size: 16px; margin-bottom: 12px; color: #253858;">About this Item</h3>
                 <p style="font-size: 14px; color: #4a5568; line-height: 1.7; white-space: pre-line;">{{ $item->description }}</p>
 
-                <div style="margin-top: 18px; pt: 14px; border-top: 1px solid #eef2f0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px;">
+                <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #eef2f0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px;">
                     <div>
                         <span style="color: #667085;">Category:</span><br>
                         <strong>{{ $item->category_display_name }}</strong>
@@ -87,7 +87,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
                     <h3 style="font-size: 16px; color: #253858; margin: 0;">Item Borrow Reviews</h3>
                     <div style="color: #e59819; font-size: 14px; font-weight: bold;">
-                        ★ {{ number_format($item->averageRating(), 1) }} ({{ $reviews->count() }})
+                        ★ {{ number_format($item->averageRating(), 1) }} ({{ $item->reviews()->count() }})
                     </div>
                 </div>
 
@@ -221,7 +221,7 @@
 
                 @auth
                     @if (auth()->id() !== $item->user_id)
-                        <div style="margin-top: 20px; pt: 16px; border-top: 1px solid #f0f4f2; text-align: center;">
+                        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #f0f4f2; text-align: center;">
                             <a href="{{ route('reports.create', ['type' => 'item', 'id' => $item->id]) }}" style="color: #c62828; font-size: 12px; text-decoration: none;">
                                 🚩 Report inappropriate listing
                             </a>

@@ -109,4 +109,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Report::class, 'reported_user_id');
     }
+
+    public function coinWallet()
+    {
+        return $this->hasOne(CoinWallet::class);
+    }
+
+    public function coinTransactions()
+    {
+        return $this->hasMany(CoinTransaction::class);
+    }
 }

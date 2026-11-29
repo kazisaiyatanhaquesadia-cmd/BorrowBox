@@ -15,7 +15,12 @@ class EnsureUserIsAdmin
     {
         $user = $request->user();
 
-        if (!$user || !$user->isAdmin()) {
+        if (! $user) {
+            return redirect()->guest(route('admin.login'))
+                ->with('error', 'Please log in with an admin account.');
+        }
+
+        if (! $user->isAdmin()) {
             abort(403, 'Unauthorized access: Admin privileges required.');
         }
 
@@ -24,10 +29,9 @@ class EnsureUserIsAdmin
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->with('error', 'Your account has been suspended.');
+            return redirect()->route('admin.login')->with('error', 'Your admin account has been suspended.');
         }
 
         return $next($request);
     }
 }
-

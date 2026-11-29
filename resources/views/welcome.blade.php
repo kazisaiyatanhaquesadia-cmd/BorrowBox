@@ -358,7 +358,7 @@
                 <p>Electronics</p>
             </a>
 
-            <a href="{{ url('/?category=Study Notes') }}" class="category {{ request('category') === 'Study Notes' ? 'active-cat' : '' }}">
+            <a href="{{ url('/?category=Academic Notes and Lecture Sheets') }}" class="category {{ request('category') === 'Academic Notes and Lecture Sheets' ? 'active-cat' : '' }}">
                 <div class="icon">📝</div>
                 <p>Study Notes</p>
             </a>
@@ -368,9 +368,9 @@
                 <p>Lab Equipment</p>
             </a>
 
-            <a href="{{ url('/?category=Sports Items') }}" class="category {{ request('category') === 'Sports Items' ? 'active-cat' : '' }}">
+            <a href="{{ url('/?category=Sports Equipment') }}" class="category {{ request('category') === 'Sports Equipment' ? 'active-cat' : '' }}">
                 <div class="icon">⚽</div>
-                <p>Sports Items</p>
+                <p>Sports Equipment</p>
             </a>
 
             <a href="{{ url('/?category=Stationery') }}" class="category {{ request('category') === 'Stationery' ? 'active-cat' : '' }}">
@@ -378,7 +378,7 @@
                 <p>Stationery</p>
             </a>
 
-            <a href="{{ url('/?category=Other') }}" class="category {{ request('category') === 'Other' ? 'active-cat' : '' }}">
+            <a href="{{ url('/?category=Other Useful Campus Items') }}" class="category {{ request('category') === 'Other Useful Campus Items' ? 'active-cat' : '' }}">
                 <div class="icon">🎒</div>
                 <p>Other Items</p>
             </a>

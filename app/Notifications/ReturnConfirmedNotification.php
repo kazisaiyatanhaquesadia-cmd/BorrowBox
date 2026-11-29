@@ -30,11 +30,10 @@ class ReturnConfirmedNotification extends Notification
         return [
             'type' => 'return_confirmed',
             'title' => 'Return Confirmed! Please Review',
-            'message' => ($owner ? $owner->name : 'The owner') . " confirmed that you returned '{$item->item_name}'. Click here to leave a review and rating!",
+            'message' => ($owner ? $owner->name : 'The owner')." confirmed that you returned '{$item->item_name}'. Click here to leave a review and rating!",
             'link' => route('reviews.create', ['borrow_request_id' => $this->borrowRequest->id]),
             'item_id' => $item->id,
             'borrow_request_id' => $this->borrowRequest->id,
         ];
     }
 }
-

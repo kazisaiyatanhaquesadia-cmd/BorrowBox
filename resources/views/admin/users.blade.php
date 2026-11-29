@@ -14,6 +14,56 @@
         </div>
     </div>
 
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul style="margin-left: 20px;">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <div id="create-admin" style="background: white; border: 1px solid #e5ebe7; border-radius: 12px; padding: 20px; margin-bottom: 22px;">
+        <h3 style="font-size: 17px; color: #253858; margin-bottom: 4px;">Create New Admin</h3>
+        <p style="font-size: 13px; color: #667085; margin-bottom: 16px;">
+            Only an existing authorized admin can create another admin account.
+        </p>
+
+        <form action="{{ route('admin.admins.store') }}" method="POST">
+            @csrf
+
+            <div class="grid-2">
+                <div>
+                    <label for="admin_name">Full Name</label>
+                    <input type="text" id="admin_name" name="name" value="{{ old('name') }}" placeholder="Admin full name" required>
+                </div>
+
+                <div>
+                    <label for="admin_email">Email</label>
+                    <input type="email" id="admin_email" name="email" value="{{ old('email') }}" placeholder="admin@campus.edu" required>
+                </div>
+
+                <div>
+                    <label for="admin_student_id">Admin ID</label>
+                    <input type="text" id="admin_student_id" name="student_id" value="{{ old('student_id') }}" placeholder="e.g. ADMIN-002" required>
+                </div>
+
+                <div>
+                    <label for="admin_password">Password</label>
+                    <input type="password" id="admin_password" name="password" placeholder="At least 8 characters" required>
+                </div>
+
+                <div>
+                    <label for="admin_password_confirmation">Confirm Password</label>
+                    <input type="password" id="admin_password_confirmation" name="password_confirmation" placeholder="Repeat password" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn" style="margin-top: 16px;">Create Admin</button>
+        </form>
+    </div>
+
     <!-- Search & Filter Form -->
     <form action="{{ route('admin.users') }}" method="GET" style="background: white; border: 1px solid #e5ebe7; border-radius: 12px; padding: 16px; margin-bottom: 22px;">
         <div style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; align-items: end;">

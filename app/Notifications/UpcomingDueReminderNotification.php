@@ -30,11 +30,10 @@ class UpcomingDueReminderNotification extends Notification
         return [
             'type' => 'upcoming_reminder',
             'title' => 'Reminder: Return Date Tomorrow',
-            'message' => "Your borrowed item '{$item->item_name}' is due tomorrow (" . $this->borrowRequest->due_date->format('M d, Y') . "). Please coordinate return with " . ($owner ? $owner->name : 'the owner') . ".",
+            'message' => "Your borrowed item '{$item->item_name}' is due tomorrow (".$this->borrowRequest->due_date->format('M d, Y').'). Please coordinate return with '.($owner ? $owner->name : 'the owner').'.',
             'link' => route('dashboard', ['tab' => 'borrowed']),
             'item_id' => $item->id,
             'borrow_request_id' => $this->borrowRequest->id,
         ];
     }
 }
-

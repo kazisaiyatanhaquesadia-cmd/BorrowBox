@@ -1,156 +1,236 @@
 @extends('layouts.app')
 
-@section('title', 'Safety Reports - Admin | BorrowBox')
+@section('title', 'Manage Reports - Admin | BorrowBox')
 
 @section('content')
 <div class="container container-wide">
+
     <div class="page-header">
         <div>
-            <a href="{{ route('admin.dashboard') }}" style="color: #27845a; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-block; margin-bottom: 6px;">
+            <a href="{{ route('admin.dashboard') }}"
+               style="color: #27845a; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-block; margin-bottom: 6px;">
                 &larr; Back to Admin Dashboard
             </a>
-            <h1 class="page-title">Safety & Incident Reports</h1>
-            <p class="page-subtitle">Review student safety reports, resolve violations, and penalize repeat offenders</p>
-        </div>
 
-        <div style="display: flex; gap: 6px;">
-            <a href="{{ route('admin.reports', ['status' => 'pending']) }}" class="btn btn-sm {{ $status === 'pending' ? 'btn-danger' : 'btn-secondary' }}">
-                Pending Review
-            </a>
-            <a href="{{ route('admin.reports', ['status' => 'reviewed']) }}" class="btn btn-sm {{ $status === 'reviewed' ? '' : 'btn-secondary' }}">
-                Reviewed
-            </a>
-            <a href="{{ route('admin.reports', ['status' => 'action_taken']) }}" class="btn btn-sm {{ $status === 'action_taken' ? '' : 'btn-secondary' }}">
-                Action Taken
-            </a>
-            <a href="{{ route('admin.reports', ['status' => 'dismissed']) }}" class="btn btn-sm {{ $status === 'dismissed' ? '' : 'btn-secondary' }}">
-                Dismissed
-            </a>
-            <a href="{{ route('admin.reports', ['status' => 'all']) }}" class="btn btn-sm {{ $status === 'all' ? '' : 'btn-secondary' }}">
-                All Reports
-            </a>
+            <h1 class="page-title">Manage Reports</h1>
+
+            <p class="page-subtitle">
+                Review reports submitted by students and take necessary actions.
+            </p>
         </div>
     </div>
 
-    @if ($reports->isEmpty())
-        <div style="background: white; border: 1px solid #e5ebe7; border-radius: 12px; padding: 40px; text-align: center; color: #667085;">
-            <p>No reports found in this view.</p>
+    {{-- Status Filter --}}
+    <form action="{{ route('admin.reports') }}" method="GET"
+          style="background: white; border: 1px solid #e5ebe7; border-radius: 12px; padding: 16px; margin-bottom: 22px;">
+
+        <div style="display: flex; gap: 12px; align-items: end; flex-wrap: wrap;">
+
+            <div>
+                <label style="font-size: 13px;">Filter by Status</label>
+
+                <select name="status">
+                    <option value="pending" {{ $status === 'pending' ? 'selected' : '' }}>Pending</option>
+                    <option value="reviewed" {{ $status === 'reviewed' ? 'selected' : '' }}>Reviewed</option>
+                    <option value="dismissed" {{ $status === 'dismissed' ? 'selected' : '' }}>Dismissed</option>
+                    <option value="action_taken" {{ $status === 'action_taken' ? 'selected' : '' }}>Action Taken</option>
+                    <option value="all" {{ $status === 'all' ? 'selected' : '' }}>All Reports</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Filter Reports
+            </button>
+
         </div>
-    @else
-        <div style="display: flex; flex-direction: column; gap: 16px;">
-            @foreach ($reports as $report)
-                <div style="background: white; border: 1px solid {{ $report->status === 'pending' ? '#ffd4d4' : '#e5ebe7' }}; border-radius: 12px; padding: 22px;">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
-                        <div>
-                            <span style="font-size: 12px; color: #667085;">Report #{{ $report->id }} &bull; {{ $report->created_at->format('M d, Y H:i') }}</span>
-                            <h3 style="font-size: 17px; color: #253858; margin-top: 4px;">
-                                Reason: <span style="color: #c62828;">{{ $report->reason }}</span>
-                            </h3>
-                        </div>
+    </form>
 
-                        <div>
-                            @if ($report->status === 'pending')
-                                <span class="badge badge-overdue">Pending Admin Review</span>
-                            @elseif ($report->status === 'action_taken')
-                                <span class="badge badge-verified">Action Taken</span>
-                            @elseif ($report->status === 'reviewed')
-                                <span class="badge badge-borrowed">Reviewed</span>
-                            @else
-                                <span class="badge badge-returned">Dismissed</span>
-                            @endif
-                        </div>
-                    </div>
-
-                    <div class="grid-2" style="background: #fcfdfe; border: 1px solid #eef2f0; border-radius: 8px; padding: 14px; margin-bottom: 14px;">
-                        <div>
-                            <div style="font-size: 13px; color: #667085; margin-bottom: 2px;">Reported Target:</div>
-                            @if ($report->reportedUser)
-                                <div style="font-size: 15px; font-weight: bold; color: #253858;">
-                                    👤 Student: {{ $report->reportedUser->name }}
-                                </div>
-                                <div style="font-size: 12px; color: #667085; margin-top: 2px;">
-                                    Email: {{ $report->reportedUser->email }} &bull; ID: {{ $report->reportedUser->student_id }}
-                                </div>
-
-                                {{-- Repeat offender warning --}}
-                                @php $repeatCount = $report->reportedUser->reportsReceived()->count(); @endphp
-                                @if ($repeatCount > 1)
-                                    <div style="margin-top: 6px; display: inline-block; background: #fff0f0; color: #c62828; font-weight: bold; font-size: 12px; padding: 2px 8px; border-radius: 6px; border: 1px solid #ffd4d4;">
-                                        ⚠️ Repeat Offender: {{ $repeatCount }} reports received in total!
-                                    </div>
-                                @endif
-                            @elseif ($report->item)
-                                <div style="font-size: 15px; font-weight: bold; color: #253858;">
-                                    📦 Listing: {{ $report->item->item_name }}
-                                </div>
-                                <div style="font-size: 12px; color: #667085; margin-top: 2px;">
-                                    Owner: {{ $report->item->owner_name }} &bull; Category: {{ $report->item->category_display_name }}
-                                </div>
-                            @else
-                                <span style="color: #999;">Target has been deleted</span>
-                            @endif
-                        </div>
-
-                        <div>
-                            <div style="font-size: 13px; color: #667085; margin-bottom: 2px;">Reporter:</div>
-                            <div style="font-size: 14px; font-weight: bold; color: #34483d;">
-                                {{ $report->reporter?->name ?? 'Student' }}
-                            </div>
-                            <div style="font-size: 12px; color: #667085; margin-top: 2px;">
-                                Student ID: {{ $report->reporter?->student_id ?? 'N/A' }}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div style="margin-bottom: 16px;">
-                        <div style="font-size: 13px; font-weight: bold; color: #253858; margin-bottom: 4px;">Report Details:</div>
-                        <p style="font-size: 14px; color: #4a5568; line-height: 1.6; background: #fdfdfe; padding: 12px; border-radius: 8px; border: 1px solid #f0f4f2;">
-                            {{ $report->details }}
-                        </p>
-                    </div>
-
-                    <!-- Admin Actions -->
-                    <div style="display: flex; gap: 8px; justify-content: flex-end; align-items: center; border-top: 1px solid #f0f4f2; pt: 14px; margin-top: 14px; flex-wrap: wrap;">
-                        @if ($report->status === 'pending')
-                            <form action="{{ route('admin.reports.update', $report) }}" method="POST" style="display:inline;">
-                                @csrf
-                                <input type="hidden" name="action" value="reviewed">
-                                <button type="submit" class="btn btn-sm btn-secondary">Mark Reviewed</button>
-                            </form>
-
-                            <form action="{{ route('admin.reports.update', $report) }}" method="POST" style="display:inline;">
-                                @csrf
-                                <input type="hidden" name="action" value="dismiss">
-                                <button type="submit" class="btn btn-sm btn-secondary" style="color: #667085;">Dismiss Report</button>
-                            </form>
-
-                            @if ($report->reportedUser && !$report->reportedUser->isAdmin())
-                                <form action="{{ route('admin.reports.update', $report) }}" method="POST" style="display:inline;" onsubmit="return confirm('Suspend reported user {{ $report->reportedUser->name }}?');">
-                                    @csrf
-                                    <input type="hidden" name="action" value="suspend_user">
-                                    <button type="submit" class="btn btn-sm btn-danger">Take Action: Suspend User</button>
-                                </form>
-                            @endif
-
-                            @if ($report->item)
-                                <form action="{{ route('admin.reports.update', $report) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete reported listing {{ $report->item->item_name }}?');">
-                                    @csrf
-                                    <input type="hidden" name="action" value="delete_item">
-                                    <button type="submit" class="btn btn-sm btn-danger">Take Action: Delete Listing</button>
-                                </form>
-                            @endif
-                        @else
-                            <span style="font-size: 13px; color: #667085;">Status: {{ ucfirst(str_replace('_', ' ', $report->status)) }}</span>
-                        @endif
-                    </div>
-                </div>
-            @endforeach
-        </div>
-
-        <div style="margin-top: 24px;">
-            {{ $reports->links() }}
+    {{-- Success/Error Messages --}}
+    @if(session('success'))
+        <div style="background: #d1fae5; color: #065f46; padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+            {{ session('success') }}
         </div>
     @endif
+
+    @if(session('info'))
+        <div style="background: #dbeafe; color: #1e40af; padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+            {{ session('info') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div style="background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    {{-- Reports Table --}}
+    <div style="background: white; border: 1px solid #e5ebe7; border-radius: 12px; padding: 16px; overflow-x: auto;">
+
+        @if($reports->count() > 0)
+
+            <table style="width: 100%; border-collapse: collapse; min-width: 1000px;">
+
+                <thead>
+                    <tr style="background: #f8fafc; text-align: left;">
+                        <th style="padding: 12px;">ID</th>
+                        <th style="padding: 12px;">Reporter</th>
+                        <th style="padding: 12px;">Reported User</th>
+                        <th style="padding: 12px;">Item</th>
+                        <th style="padding: 12px;">Reason</th>
+                        <th style="padding: 12px;">Details</th>
+                        <th style="padding: 12px;">Status</th>
+                        <th style="padding: 12px;">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach($reports as $report)
+
+                        <tr style="border-bottom: 1px solid #e5ebe7;">
+
+                            <td style="padding: 12px;">
+                                #{{ $report->id }}
+                            </td>
+
+                            <td style="padding: 12px;">
+                                {{ $report->reporter?->name ?? 'Unknown' }}
+                            </td>
+
+                            <td style="padding: 12px;">
+                                {{ $report->reportedUser?->name ?? 'N/A' }}
+                            </td>
+
+                            <td style="padding: 12px;">
+                                {{ $report->item?->item_name ?? 'Deleted / Not specified' }}
+                            </td>
+
+                            <td style="padding: 12px;">
+                                {{ $report->reason ?? 'N/A' }}
+                            </td>
+
+                            <td style="padding: 12px; max-width: 220px;">
+                                {{ $report->details ?? 'No additional details' }}
+                            </td>
+
+                            <td style="padding: 12px;">
+                                <span style="
+                                    display: inline-block;
+                                    padding: 5px 10px;
+                                    border-radius: 20px;
+                                    font-size: 12px;
+                                    background: {{ $report->status === 'pending' ? '#fff3cd' : ($report->status === 'action_taken' ? '#d1fae5' : '#e5e7eb') }};
+                                    color: {{ $report->status === 'pending' ? '#856404' : ($report->status === 'action_taken' ? '#065f46' : '#374151') }};
+                                ">
+                                    {{ ucfirst(str_replace('_', ' ', $report->status)) }}
+                                </span>
+                            </td>
+
+                            <td style="padding: 12px; min-width: 150px;">
+
+                                {{-- Mark Reviewed --}}
+                                @if($report->status === 'pending')
+
+                                    <form method="POST"
+                                          action="{{ route('admin.reports.update', $report) }}"
+                                          style="margin-bottom: 6px;">
+                                        @csrf
+
+                                        <input type="hidden" name="action" value="reviewed">
+
+                                        <button type="submit"
+                                                class="btn btn-primary"
+                                                style="width: 100%;">
+                                            Mark Reviewed
+                                        </button>
+                                    </form>
+
+                                    {{-- Dismiss --}}
+                                    <form method="POST"
+                                          action="{{ route('admin.reports.update', $report) }}"
+                                          style="margin-bottom: 6px;">
+                                        @csrf
+
+                                        <input type="hidden" name="action" value="dismiss">
+
+                                        <button type="submit"
+                                                class="btn"
+                                                style="width: 100%; background: #6b7280; color: white;"
+                                                onclick="return confirm('Dismiss this report?')">
+                                            Dismiss
+                                        </button>
+                                    </form>
+
+                                @endif
+
+                                {{-- Suspend Reported User --}}
+                                @if($report->reportedUser && $report->reportedUser->status !== 'suspended')
+
+                                    <form method="POST"
+                                          action="{{ route('admin.reports.update', $report) }}"
+                                          style="margin-bottom: 6px;">
+                                        @csrf
+
+                                        <input type="hidden" name="action" value="suspend_user">
+
+                                        <button type="submit"
+                                                class="btn"
+                                                style="width: 100%; background: #dc2626; color: white;"
+                                                onclick="return confirm('Are you sure you want to suspend this user?')">
+                                            Suspend User
+                                        </button>
+                                    </form>
+
+                                @endif
+
+                                {{-- Delete Reported Item --}}
+                                @if($report->item)
+
+                                    <form method="POST"
+                                          action="{{ route('admin.reports.update', $report) }}">
+                                        @csrf
+
+                                        <input type="hidden" name="action" value="delete_item">
+
+                                        <button type="submit"
+                                                class="btn"
+                                                style="width: 100%; background: #991b1b; color: white;"
+                                                onclick="return confirm('Are you sure you want to delete this item?')">
+                                            Delete Item
+                                        </button>
+                                    </form>
+
+                                @endif
+
+                                @if($report->status !== 'pending')
+                                    <small style="color: #777;">Status updated</small>
+                                @endif
+
+                            </td>
+
+                        </tr>
+
+                    @endforeach
+
+                </tbody>
+
+            </table>
+
+            <div style="margin-top: 20px;">
+                {{ $reports->links() }}
+            </div>
+
+        @else
+
+            <div style="text-align: center; padding: 40px; color: #777;">
+                <h3>No reports found.</h3>
+                <p>There are no reports matching the selected status.</p>
+            </div>
+
+        @endif
+
+    </div>
+
 </div>
 @endsection
-

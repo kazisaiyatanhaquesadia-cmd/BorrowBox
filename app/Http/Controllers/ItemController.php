@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
+use App\Models\CoinTransaction;
+use App\Models\CoinWallet;
+use App\Models\Item;
+use App\Notifications\CoinRewardNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Item;
-use App\Models\Category;
+use Illuminate\Support\Facades\DB;
 
 class ItemController extends Controller
 {
@@ -24,9 +28,9 @@ class ItemController extends Controller
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('item_name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhere('category', 'like', "%{$search}%")
-                  ->orWhere('owner_name', 'like', "%{$search}%");
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('category', 'like', "%{$search}%")
+                    ->orWhere('owner_name', 'like', "%{$search}%");
             });
         }
 
@@ -34,10 +38,10 @@ class ItemController extends Controller
         if ($category !== '' && strtolower($category) !== 'all') {
             $query->where(function ($q) use ($category) {
                 $q->where('category', 'like', "%{$category}%")
-                  ->orWhereHas('categoryRelation', function ($sub) use ($category) {
-                      $sub->where('name', 'like', "%{$category}%")
-                          ->orWhere('slug', 'like', "%{$category}%");
-                  });
+                    ->orWhereHas('categoryRelation', function ($sub) use ($category) {
+                        $sub->where('name', 'like', "%{$category}%")
+                            ->orWhere('slug', 'like', "%{$category}%");
+                    });
             });
         }
 
@@ -63,6 +67,7 @@ class ItemController extends Controller
     {
         $defaultOwner = Auth::check() ? Auth::user()->name : '';
         $categories = Category::orderBy('name')->get();
+
         return view('items.create', compact('defaultOwner', 'categories'));
     }
 
@@ -96,16 +101,16 @@ class ItemController extends Controller
 
         if ($request->hasFile('image')) {
             $file = $request->file('image');
-            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $filename = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
             $destination = public_path('uploads/items');
-            if (!file_exists($destination)) {
+            if (! file_exists($destination)) {
                 mkdir($destination, 0777, true);
             }
             $file->move($destination, $filename);
-            $validated['image'] = 'uploads/items/' . $filename;
+            $validated['image'] = 'uploads/items/'.$filename;
         }
 
-        if (!empty($validated['category_id'])) {
+        if (! empty($validated['category_id'])) {
             $cat = Category::find($validated['category_id']);
             if ($cat) {
                 $validated['category'] = $cat->name;
@@ -114,11 +119,38 @@ class ItemController extends Controller
             $validated['category'] = 'Other';
         }
 
-        Item::create($validated);
+        DB::transaction(function () use ($validated) {
+            $item = Item::create($validated);
+
+            if (! empty($validated['user_id'])) {
+                $wallet = CoinWallet::firstOrCreate(
+                    ['user_id' => $validated['user_id']],
+                    ['balance' => 0]
+                );
+
+                $wallet = CoinWallet::where('id', $wallet->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                $wallet->increment('balance', 100);
+
+                CoinTransaction::create([
+                    'user_id' => $validated['user_id'],
+                    'amount' => 100,
+                    'type' => 'credit',
+                    'reason' => 'Listed item: '.$item->item_name,
+                    'admin_id' => null,
+                ]);
+
+                auth()->user()->notify(
+                    new CoinRewardNotification(100, 'listing "'.$item->item_name.'"')
+                );
+            }
+        });
 
         return redirect()
             ->route('items.index')
-            ->with('success', 'Item "' . $validated['item_name'] . '" added successfully! You earned 100 coins.');
+            ->with('success', 'Item "'.$validated['item_name'].'" added successfully! You earned 100 coins.');
     }
 
     /**
@@ -137,11 +169,12 @@ class ItemController extends Controller
      */
     public function edit(Item $item)
     {
-        if ($item->user_id !== Auth::id() && !Auth::user()->isAdmin()) {
+        if ($item->user_id !== Auth::id() && ! Auth::user()->isAdmin()) {
             abort(403, 'You are not authorized to edit this item.');
         }
 
         $categories = Category::orderBy('name')->get();
+
         return view('items.edit', compact('item', 'categories'));
     }
 
@@ -150,7 +183,7 @@ class ItemController extends Controller
      */
     public function update(Request $request, Item $item)
     {
-        if ($item->user_id !== Auth::id() && !Auth::user()->isAdmin()) {
+        if ($item->user_id !== Auth::id() && ! Auth::user()->isAdmin()) {
             abort(403, 'You are not authorized to edit this item.');
         }
 
@@ -166,16 +199,16 @@ class ItemController extends Controller
 
         if ($request->hasFile('image')) {
             $file = $request->file('image');
-            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $filename = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
             $destination = public_path('uploads/items');
-            if (!file_exists($destination)) {
+            if (! file_exists($destination)) {
                 mkdir($destination, 0777, true);
             }
             $file->move($destination, $filename);
-            $validated['image'] = 'uploads/items/' . $filename;
+            $validated['image'] = 'uploads/items/'.$filename;
         }
 
-        if (!empty($validated['category_id'])) {
+        if (! empty($validated['category_id'])) {
             $cat = Category::find($validated['category_id']);
             if ($cat) {
                 $validated['category'] = $cat->name;
@@ -196,7 +229,7 @@ class ItemController extends Controller
      */
     public function destroy(Item $item)
     {
-        if ($item->user_id !== Auth::id() && !Auth::user()->isAdmin()) {
+        if ($item->user_id !== Auth::id() && ! Auth::user()->isAdmin()) {
             abort(403, 'You are not authorized to delete this item.');
         }
 

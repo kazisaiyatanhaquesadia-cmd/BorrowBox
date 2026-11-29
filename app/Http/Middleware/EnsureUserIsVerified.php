@@ -15,7 +15,7 @@ class EnsureUserIsVerified
     {
         $user = $request->user();
 
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login')->with('error', 'Please log in first.');
         }
 
@@ -27,7 +27,7 @@ class EnsureUserIsVerified
             return redirect()->route('login')->with('error', 'Your account has been suspended.');
         }
 
-        if (!$user->isVerified()) {
+        if (! $user->isVerified()) {
             return redirect()->route('profile.show')->with(
                 'warning',
                 'Your account is not verified yet. Please submit your student ID verification and await admin approval before you can list items or request to borrow.'
@@ -37,4 +37,3 @@ class EnsureUserIsVerified
         return $next($request);
     }
 }
-

@@ -30,7 +30,25 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'student_id' => fake()->unique()->numerify('STU-#####'),
+            'is_verified' => true,
+            'role' => 'user',
+            'status' => 'active',
         ];
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'admin',
+        ]);
+    }
+
+    public function unverifiedStudent(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_verified' => false,
+        ]);
     }
 
     /**

@@ -11,6 +11,7 @@ class OverdueItemNotification extends Notification
     use Queueable;
 
     public $borrowRequest;
+
     public $role; // 'borrower' or 'owner'
 
     public function __construct(BorrowRequest $borrowRequest, string $role = 'borrower')
@@ -31,9 +32,9 @@ class OverdueItemNotification extends Notification
         $owner = $this->borrowRequest->owner;
 
         if ($this->role === 'borrower') {
-            $message = "URGENT: Item '{$item->item_name}' was due on " . $this->borrowRequest->due_date->format('M d, Y') . " and is now overdue. Please return it to " . ($owner ? $owner->name : 'the owner') . " immediately.";
+            $message = "URGENT: Item '{$item->item_name}' was due on ".$this->borrowRequest->due_date->format('M d, Y').' and is now overdue. Please return it to '.($owner ? $owner->name : 'the owner').' immediately.';
         } else {
-            $message = "NOTICE: Your item '{$item->item_name}' was due on " . $this->borrowRequest->due_date->format('M d, Y') . " and is now overdue from borrower " . ($borrower ? $borrower->name : 'the borrower') . ".";
+            $message = "NOTICE: Your item '{$item->item_name}' was due on ".$this->borrowRequest->due_date->format('M d, Y').' and is now overdue from borrower '.($borrower ? $borrower->name : 'the borrower').'.';
         }
 
         return [
@@ -46,4 +47,3 @@ class OverdueItemNotification extends Notification
         ];
     }
 }
-

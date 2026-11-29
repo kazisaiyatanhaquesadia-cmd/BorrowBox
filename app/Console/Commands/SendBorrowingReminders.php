@@ -48,17 +48,15 @@ class SendBorrowingReminders extends Command
         }
 
         // 2. Overdue borrowings
-        $overdueRequests = BorrowRequest::whereIn('status', ['approved', 'overdue'])
+        $overdueRequests = BorrowRequest::where('status', 'approved')
             ->where('due_date', '<', $today)
             ->with(['item', 'borrower', 'owner'])
             ->get();
 
         foreach ($overdueRequests as $req) {
-            if ($req->status !== 'overdue') {
-                $req->update(['status' => 'overdue']);
-                if ($req->item) {
-                    $req->item->update(['status' => 'overdue']);
-                }
+            $req->update(['status' => 'overdue']);
+            if ($req->item) {
+                $req->item->update(['status' => 'overdue']);
             }
 
             if ($req->borrower) {

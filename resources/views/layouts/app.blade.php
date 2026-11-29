@@ -322,6 +322,61 @@
             color: #5f6368;
         }
 
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .col-md-2, .col-md-3, .col-md-4 {
+            flex: 1 1 200px;
+            min-width: 0;
+        }
+
+        .g-2, .g-3 {
+            gap: 12px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5ebe7;
+            border-radius: 12px;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .border-warning { border-left: 4px solid #f59e0b; }
+        .border-primary { border-left: 4px solid #2563eb; }
+        .border-success { border-left: 4px solid #27845a; }
+        .border-danger { border-left: 4px solid #c62828; }
+
+        .form-control, .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d7e0da;
+            border-radius: 7px;
+            background: white;
+        }
+
+        .form-control-sm {
+            padding: 7px 10px;
+            font-size: 13px;
+        }
+
+        .w-100 { width: 100%; }
+        .mb-4 { margin-bottom: 24px; }
+        .bg-warning { background: #fef3c7; }
+        .bg-primary { background: #e8f0fe; }
+        .bg-success { background: #e7f8ed; }
+        .bg-danger { background: #fde8e8; }
+        .text-dark { color: #222; }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-success { background: #27845a; color: white; }
+        .btn-danger { background: #c62828; color: white; }
+        .btn-outline { background: white; color: #27845a; border: 1px solid #27845a; }
+
         /* Tables */
         .table-responsive {
             width: 100%;
@@ -499,6 +554,7 @@
             @else
                 <a href="{{ route('login') }}">Login</a>
                 <a href="{{ route('register') }}">Register</a>
+                <a href="{{ route('admin.login') }}" style="color: #667085;">Admin Login</a>
             @endauth
         </nav>
     </header>

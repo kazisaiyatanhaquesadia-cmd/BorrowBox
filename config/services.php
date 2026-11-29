@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'borrowbox' => [
+        'bkash_number' => env('BKASH_PAYEE_NUMBER', '01700000000'),
+    ],
+
 ];

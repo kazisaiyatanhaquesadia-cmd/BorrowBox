@@ -10,6 +10,7 @@ class AccountStatusNotification extends Notification
     use Queueable;
 
     public $statusType; // 'verified', 'suspended', 'reactivated'
+
     public $reason;
 
     public function __construct(string $statusType, ?string $reason = null)
@@ -31,7 +32,7 @@ class AccountStatusNotification extends Notification
             $link = route('profile.show');
         } elseif ($this->statusType === 'suspended') {
             $title = 'Account Suspended';
-            $message = 'Your BorrowBox account has been suspended by an administrator.' . ($this->reason ? " Reason: {$this->reason}" : '');
+            $message = 'Your BorrowBox account has been suspended by an administrator.'.($this->reason ? " Reason: {$this->reason}" : '');
             $link = route('profile.show');
         } else {
             $title = 'Account Reactivated';
@@ -40,11 +41,10 @@ class AccountStatusNotification extends Notification
         }
 
         return [
-            'type' => 'account_' . $this->statusType,
+            'type' => 'account_'.$this->statusType,
             'title' => $title,
             'message' => $message,
             'link' => $link,
         ];
     }
 }
-
