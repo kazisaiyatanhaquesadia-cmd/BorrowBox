@@ -15,12 +15,6 @@ class ReviewController extends Controller
     public function create(Request $request)
     {
         $borrowRequestId = $request->query('borrow_request_id');
-
-        if (! $borrowRequestId) {
-            return redirect()->route('dashboard')
-                ->with('error', 'Open a returned borrowing from your dashboard to leave a review.');
-        }
-
         $borrowRequest = BorrowRequest::with(['item', 'borrower', 'owner'])->findOrFail($borrowRequestId);
 
         $user = Auth::user();
@@ -95,3 +89,4 @@ class ReviewController extends Controller
             ->with('success', 'Thank you! Your rating and review have been submitted.');
     }
 }
+

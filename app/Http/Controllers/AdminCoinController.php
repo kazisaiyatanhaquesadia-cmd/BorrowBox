@@ -1,11 +1,9 @@
 <?php
-
 namespace App\Http\Controllers;
 
-use App\Models\AdminActivityLog;
-use App\Models\CoinTransaction;
-use App\Models\CoinWallet;
 use App\Models\User;
+use App\Models\CoinWallet;
+use App\Models\CoinTransaction;
 use App\Notifications\CoinRewardNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,8 +18,8 @@ class AdminCoinController extends Controller
         $users = User::query()
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', '%'.$search.'%')
-                        ->orWhere('email', 'like', '%'.$search.'%');
+                    $q->where('name', 'like', '%' . $search . '%')
+                      ->orWhere('email', 'like', '%' . $search . '%');
                 });
             })
             ->with('coinWallet')
@@ -124,13 +122,6 @@ class AdminCoinController extends Controller
                 'Coin update failed. Please try again.'
             );
         }
-
-        AdminActivityLog::record(
-            'coin.'.$validated['action'],
-            ucfirst($validated['action'])." {$validated['amount']} coins for user #{$validated['user_id']}. Reason: {$validated['reason']}",
-            User::class,
-            (string) $validated['user_id']
-        );
 
         return redirect()
             ->route('admin.coins.index')

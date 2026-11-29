@@ -77,10 +77,10 @@ class ReportController extends Controller
 
         // Check for pending duplicate report
         $query = Report::where('reporter_id', $user->id)->where('status', 'pending');
-        if (! empty($validated['reported_user_id'])) {
+        if (!empty($validated['reported_user_id'])) {
             $query->where('reported_user_id', $validated['reported_user_id']);
         }
-        if (! empty($validated['item_id'])) {
+        if (!empty($validated['item_id'])) {
             $query->where('item_id', $validated['item_id']);
         }
 
@@ -101,3 +101,4 @@ class ReportController extends Controller
             ->with('success', 'Your safety report has been submitted to the campus administrator team.');
     }
 }
+

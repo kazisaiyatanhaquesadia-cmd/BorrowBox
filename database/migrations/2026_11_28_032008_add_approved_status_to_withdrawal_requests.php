@@ -7,10 +7,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
-            return;
-        }
-
         DB::statement("
             ALTER TABLE withdrawal_requests
             MODIFY status ENUM('pending', 'approved', 'paid', 'rejected')
@@ -20,10 +16,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
-            return;
-        }
-
         DB::table('withdrawal_requests')
             ->where('status', 'approved')
             ->update(['status' => 'pending']);

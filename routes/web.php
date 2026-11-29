@@ -1,23 +1,24 @@
 
 <?php
 
-use App\Http\Controllers\AdminCoinController;
-use App\Http\Controllers\AdminController;
-use App\Http\Controllers\AdminWithdrawalController;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\BorrowRequestController;
-use App\Http\Controllers\CoinController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ItemController;
-use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ReportController;
+use App\Http\Controllers\BorrowRequestController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\AdminController;
 use App\Models\Item;
 use App\Models\Payment;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CoinController;
+use App\Http\Controllers\AdminCoinController;
+use App\Http\Controllers\AdminWithdrawalController;
+
 
 // =========================
 // Homepage
@@ -106,12 +107,14 @@ Route::get('/', function () {
 
 })->name('home');
 
+
 // =========================
 // Public Item Routes
 // =========================
 
 Route::get('/items', [ItemController::class, 'index'])
     ->name('items.index');
+
 
 // =========================
 // Protected Item Routes
@@ -137,9 +140,11 @@ Route::middleware(['auth', 'verified.student'])->group(function () {
 
 });
 
+
 // Item Details
 Route::get('/items/{item}', [ItemController::class, 'show'])
     ->name('items.show');
+
 
 // =========================
 // Authentication Routes
@@ -151,12 +156,6 @@ Route::get('/login', [AuthController::class, 'showLogin'])
 Route::post('/login', [AuthController::class, 'login'])
     ->name('login.submit');
 
-Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])
-    ->name('admin.login');
-
-Route::post('/admin/login', [AuthController::class, 'adminLogin'])
-    ->name('admin.login.submit');
-
 Route::get('/register', [AuthController::class, 'showRegister'])
     ->name('register');
 
@@ -165,6 +164,7 @@ Route::post('/register', [AuthController::class, 'register'])
 
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
+
 
 // =========================
 // Registration Payment
@@ -186,11 +186,13 @@ Route::middleware('auth')->group(function () {
 
     })->name('onboarding');
 
+
     // Submit bKash Payment
     Route::post('/payment/submit', [PaymentController::class, 'pay'])
         ->name('payment.submit');
 
 });
+
 
 // =========================
 // User Profile & Dashboard
@@ -210,6 +212,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])
         ->name('profile.update');
 
+
     // Notifications
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->name('notifications.index');
@@ -220,12 +223,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
         ->name('notifications.read-all');
 
+
     // Reviews
     Route::get('/reviews/create', [ReviewController::class, 'create'])
         ->name('reviews.create');
 
     Route::post('/reviews', [ReviewController::class, 'store'])
         ->name('reviews.store');
+
 
     // Reports
     Route::get('/reports/create', [ReportController::class, 'create'])
@@ -236,12 +241,14 @@ Route::middleware('auth')->group(function () {
 
 });
 
+
 // =========================
 // User Profiles
 // =========================
 
 Route::get('/users/{user}', [ProfileController::class, 'showUser'])
     ->name('users.show');
+
 
 // =========================
 // Borrow Request Routes
@@ -266,6 +273,7 @@ Route::middleware(['auth', 'verified.student'])->group(function () {
 
 });
 
+
 // =========================
 // My Coins Route
 // =========================
@@ -286,11 +294,12 @@ Route::middleware('auth')->group(function () {
 
 });
 
+
 // =========================
 // Admin Panel Routes
 // =========================
 
-Route::middleware('admin')
+Route::middleware(['auth', 'admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -311,22 +320,6 @@ Route::middleware('admin')
 
         Route::post('/users/{user}/reactivate', [AdminController::class, 'reactivateUser'])
             ->name('users.reactivate');
-
-        Route::post('/admins', [AdminController::class, 'createAdmin'])
-            ->name('admins.store');
-
-        Route::get('/activity', [AdminController::class, 'activity'])
-            ->name('activity');
-
-        // Registration Payments
-        Route::get('/payments', [AdminController::class, 'payments'])
-            ->name('payments');
-
-        Route::post('/payments/{payment}/approve', [AdminController::class, 'approvePayment'])
-            ->name('payments.approve');
-
-        Route::post('/payments/{payment}/reject', [AdminController::class, 'rejectPayment'])
-            ->name('payments.reject');
 
         // Manage Items
         Route::get('/items', [AdminController::class, 'items'])
@@ -355,16 +348,16 @@ Route::middleware('admin')
 
         Route::post('/coins/update', [AdminCoinController::class, 'update'])
             ->name('coins.update');
-
+            
         // Coin Withdrawal Management
         Route::get('/withdraw', [AdminWithdrawalController::class, 'index'])
             ->name('withdraw.index');
         Route::post('/withdraw/{id}/approve', [AdminWithdrawalController::class, 'approve'])
             ->name('withdraw.approve');
-
+            
         Route::post('/withdraw/{id}/paid', [AdminWithdrawalController::class, 'markPaid'])
             ->name('withdraw.paid');
-
+            
         Route::post('/withdraw/{id}/reject', [AdminWithdrawalController::class, 'reject'])
             ->name('withdraw.reject');
     });

@@ -139,7 +139,7 @@
                         </div>
                     </div>
 
-                    <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #f0f4f2; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="margin-top: 14px; pt: 12px; border-top: 1px solid #f0f4f2; display: flex; justify-content: space-between; align-items: center;">
                         <span style="font-size: 12px; color: #267653; font-weight: bold;">
                             🎁 +{{ $item->reward_coins }} coins
                         </span>

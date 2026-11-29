@@ -30,7 +30,7 @@ return new class extends Migration
             $table->enum('status', [
                 'pending',
                 'successful',
-                'failed',
+                'failed'
             ])->default('pending');
 
             $table->timestamp('paid_at')->nullable();

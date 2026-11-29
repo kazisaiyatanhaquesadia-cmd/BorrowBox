@@ -217,7 +217,7 @@
 
         <p>
             <strong>bKash Number:</strong>
-            <span class="bkash-number">{{ config('services.borrowbox.bkash_number') }}</span>
+            <span class="bkash-number">ADD YOUR OFFICIAL NUMBER HERE</span>
         </p>
 
         <p>4. Enter the Transaction ID below.</p>

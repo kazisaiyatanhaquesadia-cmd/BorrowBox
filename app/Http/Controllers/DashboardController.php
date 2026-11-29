@@ -44,12 +44,12 @@ class DashboardController extends Controller
 
         $overdueCount = BorrowRequest::where(function ($q) use ($user) {
             $q->where('borrower_id', $user->id)
-                ->orWhere('owner_id', $user->id);
+              ->orWhere('owner_id', $user->id);
         })->where('status', 'overdue')->count();
 
         $returnedCount = BorrowRequest::where(function ($q) use ($user) {
             $q->where('borrower_id', $user->id)
-                ->orWhere('owner_id', $user->id);
+              ->orWhere('owner_id', $user->id);
         })->where('status', 'returned')->count();
 
         // Data for current tab
@@ -82,19 +82,19 @@ class DashboardController extends Controller
 
         $overdueItems = BorrowRequest::where(function ($q) use ($user) {
             $q->where('borrower_id', $user->id)
-                ->orWhere('owner_id', $user->id);
+              ->orWhere('owner_id', $user->id);
         })->where('status', 'overdue')
-            ->with(['item', 'borrower', 'owner'])
-            ->latest()
-            ->get();
+          ->with(['item', 'borrower', 'owner'])
+          ->latest()
+          ->get();
 
         $returnedItems = BorrowRequest::where(function ($q) use ($user) {
             $q->where('borrower_id', $user->id)
-                ->orWhere('owner_id', $user->id);
+              ->orWhere('owner_id', $user->id);
         })->where('status', 'returned')
-            ->with(['item', 'borrower', 'owner', 'reviews'])
-            ->latest()
-            ->get();
+          ->with(['item', 'borrower', 'owner', 'reviews'])
+          ->latest()
+          ->get();
 
         return view('dashboard.index', compact(
             'user',
@@ -139,7 +139,7 @@ class DashboardController extends Controller
         } else {
             $query->where(function ($q) use ($user) {
                 $q->where('borrower_id', $user->id)
-                    ->orWhere('owner_id', $user->id);
+                  ->orWhere('owner_id', $user->id);
             });
         }
 
