@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\BorrowRequest;
 use App\Models\Item;
-use App\Notifications\BorrowRequestStatusNotification;
 use App\Notifications\NewBorrowRequestNotification;
+use App\Notifications\BorrowRequestStatusNotification;
 use App\Notifications\ReturnConfirmedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,7 +19,7 @@ class BorrowRequestController extends Controller
     {
         $user = Auth::user();
 
-        if (! $user->isVerified()) {
+        if (!$user->isVerified()) {
             return back()->with('error', 'Only verified student accounts can request to borrow items.');
         }
 
@@ -38,7 +38,7 @@ class BorrowRequestController extends Controller
         }
 
         // Check if item is currently available
-        if (! $item->isAvailable()) {
+        if (!$item->isAvailable()) {
             return back()->with('error', 'This item is not currently available for borrowing.');
         }
 
@@ -57,11 +57,11 @@ class BorrowRequestController extends Controller
             ->where('status', 'approved')
             ->where(function ($q) use ($validated) {
                 $q->whereBetween('start_date', [$validated['start_date'], $validated['due_date']])
-                    ->orWhereBetween('due_date', [$validated['start_date'], $validated['due_date']])
-                    ->orWhere(function ($sub) use ($validated) {
-                        $sub->where('start_date', '<=', $validated['start_date'])
-                            ->where('due_date', '>=', $validated['due_date']);
-                    });
+                  ->orWhereBetween('due_date', [$validated['start_date'], $validated['due_date']])
+                  ->orWhere(function ($sub) use ($validated) {
+                      $sub->where('start_date', '<=', $validated['start_date'])
+                          ->where('due_date', '>=', $validated['due_date']);
+                  });
             })
             ->exists();
 
@@ -87,7 +87,7 @@ class BorrowRequestController extends Controller
         }
 
         return redirect()->route('dashboard', ['tab' => 'outgoing'])
-            ->with('success', 'Your borrow request has been sent to '.($item->owner_name ?: 'the owner').'!');
+            ->with('success', 'Your borrow request has been sent to ' . ($item->owner_name ?: 'the owner') . '!');
     }
 
     /**
@@ -97,7 +97,7 @@ class BorrowRequestController extends Controller
     {
         $user = Auth::user();
 
-        if ($borrowRequest->owner_id !== $user->id && ! $user->isAdmin()) {
+        if ($borrowRequest->owner_id !== $user->id && !$user->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -135,7 +135,7 @@ class BorrowRequestController extends Controller
     {
         $user = Auth::user();
 
-        if ($borrowRequest->owner_id !== $user->id && ! $user->isAdmin()) {
+        if ($borrowRequest->owner_id !== $user->id && !$user->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -161,7 +161,7 @@ class BorrowRequestController extends Controller
     {
         $user = Auth::user();
 
-        if ($borrowRequest->borrower_id !== $user->id && ! $user->isAdmin()) {
+        if ($borrowRequest->borrower_id !== $user->id && !$user->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -183,11 +183,11 @@ class BorrowRequestController extends Controller
     {
         $user = Auth::user();
 
-        if ($borrowRequest->owner_id !== $user->id && ! $user->isAdmin()) {
+        if ($borrowRequest->owner_id !== $user->id && !$user->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
 
-        if (! in_array($borrowRequest->status, ['approved', 'overdue'])) {
+        if (!in_array($borrowRequest->status, ['approved', 'overdue'])) {
             return back()->with('error', 'Only approved or overdue items can be confirmed as returned.');
         }
 
@@ -208,3 +208,4 @@ class BorrowRequestController extends Controller
         return back()->with('success', 'Item return confirmed! You can now rate and review each other.');
     }
 }
+

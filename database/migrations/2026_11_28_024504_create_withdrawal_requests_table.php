@@ -25,7 +25,7 @@ return new class extends Migration
 
             $table->string('account_name');
 
-            $table->enum('status', ['pending', 'approved', 'paid', 'rejected'])
+            $table->enum('status', ['pending', 'paid', 'rejected'])
                 ->default('pending');
 
             $table->foreignId('admin_id')

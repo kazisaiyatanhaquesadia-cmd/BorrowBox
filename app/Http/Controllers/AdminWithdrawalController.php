@@ -1,11 +1,9 @@
 <?php
-
 namespace App\Http\Controllers;
 
-use App\Models\AdminActivityLog;
-use App\Models\CoinTransaction;
-use App\Models\CoinWallet;
 use App\Models\WithdrawalRequest;
+use App\Models\CoinWallet;
+use App\Models\CoinTransaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -42,6 +40,7 @@ class AdminWithdrawalController extends Controller
         ));
     }
 
+
     // Approve Withdrawal Request
     public function approve($id)
     {
@@ -57,15 +56,9 @@ class AdminWithdrawalController extends Controller
             'admin_note' => 'Withdrawal request approved.',
         ]);
 
-        AdminActivityLog::record(
-            'withdrawal.approved',
-            "Approved withdrawal #{$withdrawal->id} for {$withdrawal->coins} coins",
-            WithdrawalRequest::class,
-            (string) $withdrawal->id
-        );
-
         return back()->with('success', 'Withdrawal request approved successfully!');
     }
+
 
     // Mark Withdrawal as Paid
     public function markPaid($id)
@@ -90,15 +83,9 @@ class AdminWithdrawalController extends Controller
             ]);
         });
 
-        AdminActivityLog::record(
-            'withdrawal.paid',
-            "Marked withdrawal #{$id} as paid",
-            WithdrawalRequest::class,
-            (string) $id
-        );
-
         return back()->with('success', 'Withdrawal marked as paid!');
     }
+
 
     // Reject Withdrawal & Refund Coins
     public function reject(Request $request, $id)
@@ -115,7 +102,7 @@ class AdminWithdrawalController extends Controller
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                if (! in_array($withdrawal->status, ['pending', 'approved'])) {
+                if (!in_array($withdrawal->status, ['pending', 'approved'])) {
                     throw new \RuntimeException(
                         'This request cannot be rejected.'
                     );
@@ -126,7 +113,7 @@ class AdminWithdrawalController extends Controller
                     ->lockForUpdate()
                     ->first();
 
-                if (! $wallet) {
+                if (!$wallet) {
                     $wallet = CoinWallet::create([
                         'user_id' => $withdrawal->user_id,
                         'balance' => 0,
@@ -166,13 +153,6 @@ class AdminWithdrawalController extends Controller
                 'Failed to reject withdrawal. Please try again.'
             );
         }
-
-        AdminActivityLog::record(
-            'withdrawal.rejected',
-            "Rejected withdrawal #{$id} and refunded coins",
-            WithdrawalRequest::class,
-            (string) $id
-        );
 
         return back()->with(
             'success',

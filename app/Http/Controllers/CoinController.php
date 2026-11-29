@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CoinTransaction;
 use App\Models\CoinWallet;
+use App\Models\CoinTransaction;
 use App\Models\WithdrawalRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -71,13 +71,13 @@ class CoinController extends Controller
                     ->lockForUpdate()
                     ->first();
 
-                if (! $wallet) {
+                if (!$wallet) {
                     throw new \RuntimeException('Wallet not found.');
                 }
 
                 if ($wallet->balance < $coins) {
                     throw new \RuntimeException(
-                        'Insufficient coins! You need '.$coins.' coins.'
+                        'Insufficient coins! You need ' . $coins . ' coins.'
                     );
                 }
 
@@ -90,7 +90,7 @@ class CoinController extends Controller
                     'user_id' => Auth::id(),
                     'amount' => $coins,
                     'type' => 'debit',
-                    'reason' => 'Withdrawal request for ৳'.$validated['amount'],
+                    'reason' => 'Withdrawal request for ৳' . $validated['amount'],
                     'admin_id' => null,
                 ]);
 

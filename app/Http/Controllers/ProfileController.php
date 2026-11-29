@@ -41,19 +41,19 @@ class ProfileController extends Controller
         $user->phone = $validated['phone'] ?? null;
         $user->student_id = $validated['student_id'];
 
-        if (! empty($validated['password'])) {
+        if (!empty($validated['password'])) {
             $user->password = Hash::make($validated['password']);
         }
 
         if ($request->hasFile('id_card_image')) {
             $file = $request->file('id_card_image');
-            $filename = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
+            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
             $destination = public_path('uploads/id_cards');
-            if (! file_exists($destination)) {
+            if (!file_exists($destination)) {
                 mkdir($destination, 0777, true);
             }
             $file->move($destination, $filename);
-            $user->id_card_image = 'uploads/id_cards/'.$filename;
+            $user->id_card_image = 'uploads/id_cards/' . $filename;
         }
 
         $user->save();
@@ -72,3 +72,4 @@ class ProfileController extends Controller
         return view('profile.public', compact('user', 'reviews', 'items'));
     }
 }
+

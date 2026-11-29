@@ -1,10 +1,10 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class PaymentController extends Controller
 {
@@ -49,7 +49,7 @@ class PaymentController extends Controller
             ->first();
 
         // If no payment exists, create one
-        if (! $payment) {
+        if (!$payment) {
             $payment = Payment::create([
                 'user_id' => $user->id,
                 'purpose' => 'registration',
